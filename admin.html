@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISION AI RENTALS - Admin Dashboard</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for High-End analytical charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Glass Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>VISION<span>RENTALS</span></h1>
+                    <p>Core Fleet Administration & Analytics Control Panel</p>
+                </div>
+            </div>
+
+            <div class="header-user-status">
+                <div class="user-badge admin-badge">
+                    <i class="fa-solid fa-user-shield"></i> <span>Administrator</span>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs Menu -->
+        <nav class="app-nav">
+            <button class="nav-tab active" id="tabDashboardBtn" onclick="switchAdminTab('dashboard')">
+                <i class="fa-solid fa-chart-line"></i> Dashboard & Analytics
+            </button>
+            <button class="nav-tab" id="tabFleetBtn" onclick="switchAdminTab('fleet')">
+                <i class="fa-solid fa-car-rear"></i> Manage Fleet Inventory
+            </button>
+            <button class="nav-tab" id="tabCouponsBtn" onclick="switchAdminTab('coupons')">
+                <i class="fa-solid fa-tags"></i> Coupon Manager
+            </button>
+            <button class="nav-tab" id="tabRentalsBtn" onclick="switchAdminTab('rentals')">
+                <i class="fa-solid fa-receipt"></i> Rental Log Registry
+            </button>
+        </nav>
+
+        <!-- Main Dashboard Viewport -->
+        <main class="main-content">
+            
+            <!-- PANEL 1: DASHBOARD & ANALYTICS -->
+            <div class="tab-panel active" id="panel-dashboard">
+                <!-- Statistics cards -->
+                <div class="metrics-row">
+                    <div class="metric-card">
+                        <div class="metric-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Total Closed Revenue</span>
+                            <h3 id="lblTotalRevenue">Rs. 0.00</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon cyan"><i class="fa-solid fa-key"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Active Bookings</span>
+                            <h3 id="lblActiveRentals">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon purple"><i class="fa-solid fa-truck-pickup"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Total Fleet Size</span>
+                            <h3 id="lblFleetSize">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon orange"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Available Vehicles</span>
+                            <h3 id="lblAvailableCount">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts row -->
+                <div class="admin-charts-grid">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-simple"></i> Monthly Revenue Trend (Rs.)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="adminRevenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Inventory Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="adminInventoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Bookings list -->
+                <div class="registry-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-circle-check"></i> Completed Rental Records</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer ID</th>
+                                    <th>Vehicle Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Return Date</th>
+                                    <th>Late Fee</th>
+                                    <th>Total Collected</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completedRentalsTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center empty-msg">No completed records found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: MANAGE FLEET -->
+            <div class="tab-panel" id="panel-fleet">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.25rem; color: var(--accent-cyan);">Vehicle Fleet Inventory</h2>
+                    <button class="btn btn-primary" onclick="openVehicleModal()">
+                        <i class="fa-solid fa-plus-circle"></i> Add Fleet Vehicle
+                    </button>
+                </div>
+                <div class="vehicles-grid" id="adminFleetGrid">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- PANEL 3: COUPON MANAGER -->
+            <div class="tab-panel" id="panel-coupons">
+                <div class="dashboard-grid" style="grid-template-columns: 350px 1fr;">
+                    <!-- Coupon Creation Card -->
+                    <aside class="sidebar-controls">
+                        <h3><i class="fa-solid fa-plus-circle"></i> Create Discount Coupon</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label for="couponCode">Promo Code Name</label>
+                                <input type="text" id="couponCode" placeholder="E.g. SUMMER30" class="form-control" style="text-transform: uppercase;">
+                            </div>
+                            <div class="form-group">
+                                <label for="couponDiscount">Discount Percentage (%)</label>
+                                <input type="number" id="couponDiscount" min="1" max="100" placeholder="E.g. 20" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="couponExpiry">Expiry Date</label>
+                                <input type="date" id="couponExpiry" class="form-control">
+                            </div>
+                            <button class="btn btn-primary btn-full" onclick="createPromoCoupon()">
+                                <i class="fa-solid fa-save"></i> Save Coupon
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Coupons list table -->
+                    <div class="registry-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-tags"></i> Active Promo Coupons</h2>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Coupon ID</th>
+                                        <th>Promo Code</th>
+                                        <th>Discount Percent</th>
+                                        <th>Valid Until Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="couponsTableBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center empty-msg">No coupons loaded.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 4: RENTAL LOG REGISTRY -->
+            <div class="tab-panel" id="panel-rentals">
+                <div class="registry-card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+                        <h2><i class="fa-solid fa-receipt"></i> Entire System Rental Bookings Logs</h2>
+                        <input type="text" id="inputRentalSearch" placeholder="Search by customer id, state, or status..." class="form-control" style="width: 250px;" oninput="applyRentalSearch()">
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rental ID</th>
+                                    <th>Customer ID</th>
+                                    <th>Vehicle Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Return Date</th>
+                                    <th>Base Cost</th>
+                                    <th>Discount</th>
+                                    <th>Late Fee</th>
+                                    <th>Total Collected</th>
+                                    <th>Status</th>
+                                    <th>Admin Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminRentalsTableBody">
+                                <tr>
+                                    <td colspan="12" class="text-center empty-msg">No system logs retrieved.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Vision Vehicle Rental Engine v3.0 | Secure Transaction System</p>
+        </footer>
+    </div>
+
+    <!-- Vehicle Add/Edit Modal Overlay -->
+    <div class="modal-overlay" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="vehicleModalTitle"><i class="fa-solid fa-car"></i> Configure Fleet Vehicle</h3>
+                <button class="modal-close" onclick="closeVehicleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-form">
+                    <input type="hidden" id="modalVehicleId">
+                    <div class="form-group">
+                        <label for="modalVehicleName">Vehicle / Model Name</label>
+                        <input type="text" id="modalVehicleName" placeholder="E.g. Toyota Innova" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalVehicleType">Category Type</label>
+                        <select id="modalVehicleType" class="form-control">
+                            <option value="Car">Car</option>
+                            <option value="Bike">Bike</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalVehiclePrice">Rent Price Per Day (Rs.)</label>
+                        <input type="number" id="modalVehiclePrice" placeholder="E.g. 1500" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalVehicleStatus">Inventory Status</label>
+                        <select id="modalVehicleStatus" class="form-control">
+                            <option value="Available">Available</option>
+                            <option value="Rented">Rented</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full" style="margin-top: 1.25rem;" onclick="submitVehicleForm()">
+                        <i class="fa-solid fa-save"></i> Save Vehicle details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

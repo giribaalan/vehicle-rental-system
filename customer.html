@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISION AI RENTALS - Customer Dashboard</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Glass Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>VISION<span>RENTALS</span></h1>
+                    <p>Premium Vehicle Fleet & Affect Reservation Portal</p>
+                </div>
+            </div>
+
+            <div class="header-user-status">
+                <div class="user-badge customer-badge">
+                    <i class="fa-solid fa-user-circle"></i> <span id="lblCustomerName">Customer</span>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs Menu -->
+        <nav class="app-nav">
+            <button class="nav-tab active" id="tabCatalogBtn" onclick="switchCustomerTab('catalog')">
+                <i class="fa-solid fa-car"></i> Fleet Catalog
+            </button>
+            <button class="nav-tab" id="tabRentalsBtn" onclick="switchCustomerTab('rentals')">
+                <i class="fa-solid fa-calendar-check"></i> My Active Bookings
+            </button>
+        </nav>
+
+        <!-- Main Dashboard Viewport -->
+        <main class="main-content">
+            
+            <!-- PANEL 1: CATALOG -->
+            <div class="tab-panel active" id="panel-catalog">
+                <div class="dashboard-grid">
+                    <!-- Filters Sidebar -->
+                    <aside class="sidebar-controls">
+                        <h3><i class="fa-solid fa-filter"></i> Search Filters</h3>
+                        <div class="form-group">
+                            <label for="filterType">Vehicle Type</label>
+                            <select id="filterType" class="form-control" onchange="loadCatalog()">
+                                <option value="All">All Categories</option>
+                                <option value="Car">Cars</option>
+                                <option value="Bike">Bikes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterMaxPrice">Max Price Per Day (Rs.)</label>
+                            <input type="number" id="filterMaxPrice" placeholder="Enter max rent" class="form-control" oninput="loadCatalog()">
+                        </div>
+                        <button class="btn btn-primary" onclick="resetCatalogFilters()">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                        </button>
+                    </aside>
+
+                    <!-- Fleet Catalog grid -->
+                    <section style="display: flex; flex-direction: column; gap: 1rem;">
+                        <h2 style="font-size: 1.2rem; color: var(--accent-cyan);">Available Fleet Models</h2>
+                        <div class="vehicles-grid" id="catalogGrid">
+                            <!-- Dynamically loaded vehicles go here -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- PANEL 2: RENTALS -->
+            <div class="tab-panel" id="panel-rentals">
+                <div class="registry-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-list-check"></i> Active & Past Rental Bookings</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rental ID</th>
+                                    <th>Vehicle Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Coupon Applied</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Return / Cancel</th>
+                                    <th>Invoice Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rentalsTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center empty-msg">No rental history loaded.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Vision Vehicle Rental Engine v3.0 | Secure Transaction System</p>
+        </footer>
+    </div>
+
+    <!-- Booking Confirmation Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-calendar-check"></i> Configure Rental Reservation</h3>
+                <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-form">
+                    <input type="hidden" id="bookVehicleId">
+                    <div class="info-row" style="margin-bottom: 1rem;">
+                        <span>Model Selected:</span>
+                        <strong id="bookVehicleName" style="color: var(--accent-cyan);">Toyota Innova</strong>
+                    </div>
+                    <div class="info-row" style="margin-bottom: 1rem;">
+                        <span>Rent Per Day:</span>
+                        <strong id="bookVehiclePrice" style="color: var(--accent-green);">Rs. 1500.00</strong>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bookStartDate">Start Rental Date</label>
+                        <input type="date" id="bookStartDate" class="form-control" onchange="calculateBookingCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookEndDate">End Return Date</label>
+                        <input type="date" id="bookEndDate" class="form-control" onchange="calculateBookingCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookCouponCode">Promo Discount Coupon Code</label>
+                        <div class="input-inline">
+                            <input type="text" id="bookCouponCode" placeholder="E.g. WELCOME10" class="form-control">
+                            <button class="btn btn-secondary" onclick="verifyCouponCode()">Apply</button>
+                        </div>
+                        <span id="couponValidationFeedback"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookPaymentMode">Payment Gateway Mode</label>
+                        <select id="bookPaymentMode" class="form-control" onchange="updatePaymentMethod()">
+                            <option value="Card">Credit / Debit Card</option>
+                            <option value="UPI">UPI Instant Netbanking</option>
+                            <option value="Cash">Cash On Delivery</option>
+                        </select>
+                    </div>
+
+                    <div id="cardPaymentDetails" class="settings-form" style="padding: 0.75rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;">
+                        <div class="form-group">
+                            <label for="cardHolderName">Cardholder Name</label>
+                            <input type="text" id="cardHolderName" class="form-control" placeholder="Name on card" autocomplete="cc-name">
+                        </div>
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" class="form-control" placeholder="1234 5678 9012 3456" inputmode="numeric" maxlength="19" autocomplete="cc-number">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div class="form-group">
+                                <label for="cardExpiry">Expiry (MM/YY)</label>
+                                <input type="text" id="cardExpiry" class="form-control" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp">
+                            </div>
+                            <div class="form-group">
+                                <label for="cardCvv">CVV</label>
+                                <input type="password" id="cardCvv" class="form-control" placeholder="CVV" inputmode="numeric" maxlength="4" autocomplete="cc-csc">
+                            </div>
+                        </div>
+                        <small class="help-text">Card details are checked in this demo and are never saved by the application.</small>
+                    </div>
+
+                    <div id="upiPaymentDetails" style="display: none; text-align: center; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;">
+                        <p style="margin-top: 0;"><strong>Scan to pay with any UPI app</strong></p>
+                        <div id="upiQrCode" style="display: inline-block; background: white; padding: 8px; border-radius: 6px;"></div>
+                        <p id="upiPaymentSummary" class="help-text" style="margin-bottom: 0;"></p>
+                    </div>
+
+                    <!-- Cost summary cards -->
+                    <div class="info-row" style="background: rgba(0,0,0,0.4); margin-top: 1rem; border-color: rgba(0, 242, 254, 0.15)">
+                        <span>Base Rental Amount:</span>
+                        <span id="lblBaseCost">Rs. 0.00</span>
+                    </div>
+                    <div class="info-row" style="background: rgba(0,0,0,0.4); border-color: rgba(239, 68, 68, 0.15)">
+                        <span>Discount Deducted:</span>
+                        <span id="lblDiscountCost" style="color: var(--accent-red);">- Rs. 0.00</span>
+                    </div>
+                    <div class="info-row" style="background: rgba(0,0,0,0.4); border-color: rgba(16, 185, 129, 0.15)">
+                        <span>Final Billable Cost:</span>
+                        <strong id="lblTotalCost" style="color: var(--accent-green);">Rs. 0.00</strong>
+                    </div>
+
+                    <div class="booking-form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeBookingModal()">
+                            <i class="fa-solid fa-xmark"></i> Close
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="submitRentalBooking()">
+                            <i class="fa-solid fa-arrow-right"></i> Proceed
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal Viewer -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-receipt"></i> Transaction Payment Receipt</h3>
+                <button class="modal-close" onclick="closeReceiptModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt-box" id="receiptBoxContent">
+                    <!-- Dynamic receipt contents -->
+                </div>
+                <button class="btn btn-primary btn-full" style="margin-top: 1.25rem;" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Print Receipt Copy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="/js/customer.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+2026-08-15 12:25:11.006623+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "-- ============================================================\000a-- Vehicle_Rental_DB  -- Full schema with extended features\000a-- ============================================================\000aDROP [*]DATABASE IF EXISTS Vehicle_Rental_DB"; expected "TABLE, INDEX, USER, SEQUENCE, CONSTANT, TRIGGER, MATERIALIZED, VIEW, ROLE, ALIAS, SCHEMA, ALL OBJECTS, DOMAIN, TYPE, AGGREGATE, SYNONYM"; SQL statement:
+-- ============================================================
+-- Vehicle_Rental_DB  -- Full schema with extended features
+-- ============================================================
+DROP DATABASE IF EXISTS Vehicle_Rental_DB [42001-224]

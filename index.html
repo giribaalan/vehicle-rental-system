@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEHICLE RENTAL SYSTEM - Sign In</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="auth-wrapper">
+        <!-- LOGIN CARD -->
+        <div class="auth-card" id="loginCard">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <h2>VEHICLE RENTAL SYSTEM</h2>
+                <p>Welcome back! Please sign in to your account</p>
+            </div>
+
+            <!-- Role Switcher -->
+            <div class="auth-roles">
+                <button class="role-btn active" id="roleCustomer" onclick="selectRole('Customer')">Customer</button>
+                <button class="role-btn" id="roleAdmin" onclick="selectRole('Admin')">Admin</button>
+            </div>
+
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" class="form-control">
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="rememberLogin" style="width: auto;">
+                    <label for="rememberLogin" style="margin: 0;">Remember my username on this device</label>
+                </div>
+                <button class="btn btn-primary btn-full" id="btnLoginSubmit">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+                </button>
+            </div>
+
+            <div class="auth-footer" id="registerPrompt">
+                New Customer? <a href="#" onclick="toggleAuthForms(true)">Create an Account</a>
+            </div>
+        </div>
+
+        <!-- REGISTRATION CARD -->
+        <div class="auth-card" id="registerCard" style="display: none;">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h2>CUSTOMER REGISTRATION</h2>
+                <p>Register to unlock premium rides and promo offers</p>
+            </div>
+
+            <div class="settings-form" style="max-height: 480px; overflow-y: auto; padding-right: 5px;">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter full name" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="tel" id="regPhone" placeholder="Enter phone" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter email" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="regAddress">Address</label>
+                    <input type="text" id="regAddress" placeholder="Enter address" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose username" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Choose password" class="form-control">
+                </div>
+                <button class="btn btn-primary btn-full" id="btnRegisterSubmit">
+                    <i class="fa-solid fa-user-check"></i> Register Account
+                </button>
+            </div>
+
+            <div class="auth-footer">
+                Already registered? <a href="#" onclick="toggleAuthForms(false)">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        let selectedRole = 'Customer';
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleCustomer').classList.toggle('active', role === 'Customer');
+            document.getElementById('roleAdmin').classList.toggle('active', role === 'Admin');
+            
+            const prompt = document.getElementById('registerPrompt');
+            prompt.style.visibility = role === 'Customer' ? 'visible' : 'hidden';
+        }
+
+        function toggleAuthForms(showRegister) {
+            document.getElementById('loginCard').style.display = showRegister ? 'none' : 'flex';
+            document.getElementById('registerCard').style.display = showRegister ? 'flex' : 'none';
+        }
+
+        // Only the username and role are saved locally. Passwords are never stored in the browser.
+        const savedLogin = JSON.parse(localStorage.getItem('vrsSavedLogin') || 'null');
+        if (savedLogin && savedLogin.username && savedLogin.role) {
+            document.getElementById('loginUsername').value = savedLogin.username;
+            document.getElementById('rememberLogin').checked = true;
+            selectRole(savedLogin.role);
+        }
+
+        // Login Action
+        document.getElementById('btnLoginSubmit').addEventListener('click', () => {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showToast("Please enter username and password.", "error");
+                return;
+            }
+
+            fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, role: selectedRole })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error("Invalid username, password or role choice.");
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (document.getElementById('rememberLogin').checked) {
+                    localStorage.setItem('vrsSavedLogin', JSON.stringify({ username, role: selectedRole }));
+                } else {
+                    localStorage.removeItem('vrsSavedLogin');
+                }
+                showToast(`Welcome back, ${data.username}!`, "success");
+                setTimeout(() => {
+                    window.location.href = data.role === 'Admin' ? '/admin.html' : '/customer.html';
+                }, 1000);
+            })
+            .catch(err => {
+                showToast(err.message, "error");
+            });
+        });
+
+        // Register Action
+        document.getElementById('btnRegisterSubmit').addEventListener('click', () => {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const address = document.getElementById('regAddress').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!name || !phone || !username || !password) {
+                showToast("Name, Phone, Username and Password are required.", "error");
+                return;
+            }
+
+            fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phone, email, address, username, password })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Registration failed. Username may exist.");
+                return res.json();
+            })
+            .then(data => {
+                showToast("Registration successful! Please login.", "success");
+                toggleAuthForms(false);
+                document.getElementById('loginUsername').value = username;
+                selectRole('Customer');
+            })
+            .catch(err => {
+                showToast(err.message, "error");
+            });
+        });
+    </script>
+</body>
+</html>
